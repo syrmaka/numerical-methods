@@ -1,241 +1,583 @@
-import math
-from decimal import Decimal, getcontext
-import random
-
-# Блок 1. Абсолютная и относительная погрешность
-
-print("--- Задание №1 ---")
-pairs = [
-    ("1. x=3,14 (π)", 3.14, math.pi),
-    ("2. x=2,718 (e)", 2.718, math.e),
-    ("3. x=9,8 (g)", 9.8, 9.81),
-    ("4. x=0,333 (1/3)", 0.333, 1/3)
-]
-
-results = []
-for name, approx, exact in pairs:
-    delta = abs(approx - exact)
-    rel = (delta / abs(exact)) * 100
-    results.append((name, delta, rel))
-    print(f"{name:<20} Δx = {delta:.6f},  δx = {rel:.4f}%")
-
-print("\nСортировка по Δx (абсолютная):")
-for r in sorted(results, key=lambda x: x[1]):
-    print(f"  {r[0]}")
-
-print("\nСортировка по δx (относительная):")
-for r in sorted(results, key=lambda x: x[2]):
-    print(f"  {r[0]}")
-
-print("\nВывод к задаче 1:")
-print("По абсолютной погрешности лучшая пара — 3,14 (Δ≈0.0016), худшая - 9,8 (Δ=0.01).")
-print("По относительной погрешности лучшая тоже 3,14 (0.05%), а худшая - 2,718 (0.09%).")
-print("Порядок примерно совпадает, так как точные значения сопоставимы по масштабу.\n")
-
-print("--- Задание №2 ---")
-x_m, x_m_true = 1247, 1250
-d_m = abs(x_m - x_m_true)
-rel_m = (d_m / x_m_true) * 100
-
-x_b, x_b_true = 9.7, 10.0
-d_b = abs(x_b - x_b_true)
-rel_b = (d_b / x_b_true) * 100
-
-print(f"Мост:   Δx = {d_m} м,  δx = {rel_m:.2f}%")
-print(f"Болт:   Δx = {d_b} м,  δx = {rel_b:.2f}%")
-
-print("\nВывод к задаче 2:")
-if d_m > d_b:
-    print("По абсолютной погрешности сильнее ошибается инженер с мостом (3 м против 0.3 м).")
-else:
-    print("По абсолютной погрешности сильнее ошибается инженер с болтом.")
-print("По относительной погрешности сильнее ошибается инженер с болтом (3% против 0.24%).")
-print("Ответ зависит от того, какую погрешность мы выбрали, потому что абсолютная не учитывает масштаб измерений\n")
-
-print("--- Задание №3 ---")
-def relative_error(approx, exact):
-    if exact == 0:
-        return float('inf')  
-    return abs(approx - exact) / abs(exact)
-
-print("Проверка на парах из задачи 1:")
-for name, approx, exact in pairs:
-    err = relative_error(approx, exact)
-    print(f"{name:<20} -> {err:.6f}")
-
-print(f"\nТест с exact=0: {relative_error(5, 0)}")
-
-print("\nВывод к задаче 3:")
-print("Функция корректно обрабатывает деление на ноль, возвращая бесконечность.")
-print("Для ненулевых значений она считает относительную погрешность как долю (не в процентах)\n")
-
-print("--- Задание №4 ---")
-x_approx = 47.3
-rel_max = 0.001
-
-x_min = x_approx / (1 + rel_max)
-x_max = x_approx / (1 - rel_max)
-
-print(f"Приближение x = {x_approx}, относительная погрешность не более 0.1%")
-print(f"Истинное значение лежит в интервале:")
-print(f"[{x_min:.4f}, {x_max:.4f}]")
-
-print("\nВывод к задаче 4:")
-print("Если x = 47.3 с точностью 0.1%, то истинное значение находится в пределах")
-print(f"примерно от {x_min:.2f} до {x_max:.2f}.")
-print("Для записи с разумным числом значащих цифр можно округлить: [47.25, 47.35].")
-
-print("--- Задание №5 ---")
-print("Условие: 0.005 * |T| < 0.3")
-print("|T| < 0.3 / 0.005")
-print("|T| < 60 °C\n")
-
-print("Вывод:")
-print("Датчик В точнее при температурах ниже 60 °C (по модулю).")
-print("Для высоких температур абсолютная ошибка датчика В (0.5% от числа) становится")
-print("больше, чем фиксированные 0.3 °C у датчика А. Поэтому выбор датчика")
-print("зависит от диапазона измерений: для холода лучше относительная, для жары - абсолютная.\n")
+import numpy as np
+from decimal import Decimal
 
 
-# Блок 2. Значащие цифры и округление
+def task1():
+    print("--- Задача 1. Инвентаризация массива ---")
 
-print("--- Задание №6 ---")
-numbers = [
-    ("0.004520", 4, "4.520e-3"),
-    ("1200", 2, "1.2e3"),
-    ("1.200", 4, "1.200e0"),
-    ("10.03", 4, "1.003e1"),
-    ("0.03050", 4, "3.050e-2"),
-    ("250000", 2, "2.5e5")
-]
+    a = np.arange(60).reshape(3, 4, 5)
 
-print(f"{'Число':<10} | {'Значащих цифр':<15} | {'Экспоненциальная форма'}")
-print("-" * 55)
-for num, sig, exp in numbers:
-    print(f"{num:<10} | {sig:<15} | {exp}")
+    print("shape:", a.shape)
+    print("ndim:", a.ndim)
+    print("size:", a.size)
+    print("dtype:", a.dtype)
+    print("strides:", a.strides)
+    print("C_CONTIGUOUS:", a.flags.c_contiguous)
 
-print("\nВывод:")
-print("Запись без экспоненциальной формы неоднозначна для чисел, оканчивающихся на нули")
-print("(например, 1200 или 250000). Непонятно, являются ли эти нули значащими.")
-print("Экспоненциальная форма (1.2e3) сразу показывает, что значащих цифр две.\n")
+    print("Вывод: strides задаёт шаг в байтах по каждой оси.")
+    print("Количество элементов равно 3 * 4 * 5 = 60.")
+    print()
 
-print("--- Задание №7 ---")
-x = 4.738291
-delta = 0.02
-x_rounded = round(x, 2)
 
-print(f"Исходное значение: {x}")
-print(f"Абсолютная погрешность: Δ = {delta}")
-print(f"Честная запись: x = {x_rounded} ± {delta}\n")
+def task2():
+    print("--- Задача 2. int vs float ---")
 
-print("Вывод:")
-print("Осталось 3 значащие цифры (4, 7 и 3).")
-print("Запись 4.738291 ± 0.02 была бы неверной: мы не знаем, что происходит")
-print("в разрядах дальше сотых, поэтому указывать их бессмысленно.\n")
+    a = np.array([1, 2, 3, 4])
 
-print("--- Задание №8 ---")
-print("Проверка round() в Python:")
-vals = [0.5, 1.5, 2.5, 3.5, -0.5, -1.5, -2.5]
-for v in vals:
-    print(f"round({v}) = {round(v)}")
+    print("a / 2:", a / 2)
+    print("a // 2:", a // 2)
+    print("a / 2.0:", a / 2.0)
 
-N = 10**6
-shift_up = N * 0.5
-shift_bankers = 0
+    print("a.dtype:", a.dtype)
+    print("(a / 2).dtype:", (a / 2).dtype)
+    print("(a // 2).dtype:", (a // 2).dtype)
+    print("Исходный массив:", a)
 
-print(f"\nСдвиг при округлении 'всегда вверх': +{shift_up:.0f} единиц")
-print(f"Сдвиг при банковском округлении:       {shift_bankers} единиц")
+    b = np.array([1, 2, 3], dtype=np.int8)
 
-print("\nВывод:")
-print("Python использует 'банковское округление' (округление к ближайшему чётному),")
-print("чтобы избежать систематического сдвига при обработке больших массивов чисел.")
-print("При классическом правиле '0.5 всегда вверх' на миллионе чисел накапливается")
-print(f"ошибка в +{shift_up:.0f} единиц. В финансах, где обрабатываются миллионы транзакций,")
-print("это привело бы к потере огромных сумм, поэтому там используют Decimal или банковское округление.\n")
+    print("b + 127:", b + 127)
+    print("dtype:", (b + 127).dtype)
 
-print("--- Задание №10 ---")
-res = 0.1 + 0.2
-print(f"0.1 + 0.2 = {res}")
-print(f"res == 0.3:      {res == 0.3}")
-print(f"math.isclose:    {math.isclose(res, 0.3)}")
-print(f"Δ = {abs(res - 0.3):.1e}")
-print(f"δ = {abs(res - 0.3) / 0.3 * 100:.1e}%\n")
+    print("Вывод: деление создаёт новый массив и не меняет исходный.")
+    print("Тип int8 хранит числа от -128 до 127.")
+    print("При переполнении массива значения циклически переходят через границу диапазона.")
+    print()
 
-print("Вывод:")
-print("В двоичной системе компьютера число 0.1 — это бесконечная дробь (как 1/3 в десятичной).")
-print("Компьютер обрезает её, чтобы сохранить в памяти. Складывая две обрезанные дроби,")
-print("мы получаем крошечный 'хвост' в конце, который и дает 0.30000000000000004.\n")
 
-print("--- Задание №11 ---")
-a = 1 + 1e-15
-b = 1
-result = a - b
+def task3():
+    print("--- Задача 3. float32 vs float64 ---")
 
-print(f"a - b = {result}")
-print(f"Ожидалось: 1e-15\n")
+    a = float(np.float32(0.1))
+    b = float(np.float64(0.1))
 
-a_c, b_c, c_c = 1, 10**8, 1
-D = b_c**2 - 4*a_c*c_c
-x_bad = (-b_c + math.sqrt(D)) / (2*a_c)
-x_good = (2*c_c) / (-b_c - math.sqrt(D))
-x_exact = (-b_c + math.sqrt(b_c**2 - 4*a_c*c_c)) / (2*a_c)
+    e32 = a - 0.1
+    e64 = b - 0.1
 
-print(f"Меньший корень (плохо): {x_bad:.20e}")
-print(f"Меньший корень (хорошо): {x_good:.20e}\n")
+    print("float32 repr:", repr(e32))
+    print("float64 repr:", repr(e64))
 
-print("Вывод:")
-print("При вычитании двух почти одинаковых чисел (a и b) старшие разряды уничтожаются.")
-print("Оставшаяся разность состоит из мусора — ошибок округления.")
-print("Чтобы найти меньший корень квадратного уравнения, нужно использовать формулу")
-print("через сопряженное выражение, чтобы избежать вычитания близких чисел.\n")
+    print(f"float32: {e32:.20e}")
+    print(f"float64: {e64:.20e}")
 
-print("--- Задание №12 ---")
-n = 10**6
-arr = [1.0] * n
-exact = float(n)
-total = 0
-for x in arr:
-    total += x
-s_loop = total
-s_builtin = sum(arr)
-s_fsum = math.fsum(arr)
+    if e64 != 0:
+        print("Отношение ошибок:", abs(e32 / e64))
+    else:
+        print("Отношение не определено: ошибка float64 относительно Python float равна нулю.")
 
-def error(val):
-    d = abs(val - exact)
-    r = (d / exact) * 100
-    return d, r
+    exact = Decimal("0.1")
+    d32 = abs(Decimal.from_float(a) - exact)
+    d64 = abs(Decimal.from_float(b) - exact)
 
-d1, r1 = error(s_loop)
-d2, r2 = error(s_builtin)
-d3, r3 = error(s_fsum)
+    print("Ошибка float32 относительно точного 0.1:", d32)
+    print("Ошибка float64 относительно точного 0.1:", d64)
+    print(f"Отношение истинных ошибок: {d32 / d64:.6e}")
 
-print(f"{'Способ':<15} | {'Результат':<15} | {'Δ':<10} | {'δ (%)':<10}")
-print("-" * 60)
-print(f"{'Цикл':<15} | {s_loop:<15.1f} | {d1:<10.1e} | {r1:<10.1e}")
-print(f"{'sum()':<15} | {s_builtin:<15.1f} | {d2:<10.1e} | {r2:<10.1e}")
-print(f"{'math.fsum()':<15} | {s_fsum:<15.1f} | {d3:<10.1e} | {r3:<10.1e}")
+    print("Вывод: float32 экономит память, но имеет меньшую точность.")
+    print("Для чувствительных вычислений предпочтителен float64.")
+    print()
 
-print("\nВывод:")
-print("Для целых чисел (1.0) даже наивный цикл точен. Ошибки накапливаются")
-print("сильнее на дробных числах. math.fsum самый точный.\n")
 
-print("--- Задание №13 ---")
-random.seed(42)
-small = [1e-10] * (10**6 // 2)
-large = [1e6] * (10**6 // 2)
-arr_a = small + large
-s_a = sum(arr_a)
+def task4():
+    print("--- Задача 4. Явный dtype ---")
 
-arr_b = large + small
-s_b = sum(arr_b)
+    arrays = [
+        np.zeros((2, 3), dtype=np.float64),
+        np.zeros((2, 3), dtype=np.float32),
+        np.ones((2, 3), dtype=np.int16),
+        np.full((2, 3), 7, dtype=np.uint8)
+    ]
 
-exact = math.fsum(small + large)
-print(f"Сумма (a) [маленькие -> большие]: {s_a:.4e}")
-print(f"Сумма (b) [большие -> маленькие]: {s_b:.4e}")
-print(f"Эталон:                           {exact:.4e}\n")
+    for a in arrays:
+        print(a)
+        print("dtype:", a.dtype, "nbytes:", a.nbytes)
 
-print("Вывод:")
-print("Когда мы сначала складываем большие числа, итоговая сумма становится огромной.")
-print("Маленькие числа теряются при сложении с огромной суммой (эффект 'поглощения').")
-print("Если сначала сложить маленькие числа, они дадут заметную величину, и результат")
-print("будет точнее. Стратегия a лучше.")
+    a64 = np.zeros((1000, 1000), dtype=np.float64)
+    a32 = np.zeros((1000, 1000), dtype=np.float32)
+
+    print("float64:", a64.nbytes, "байт")
+    print("float32:", a32.nbytes, "байт")
+    print("Экономия:", a64.nbytes - a32.nbytes, "байт")
+
+    print("Вывод: float32 занимает вдвое меньше памяти.")
+    print("Выбор типа зависит от требований к точности и объёму данных.")
+    print()
+
+
+
+
+def task5():
+    print("--- Задача 5. Цепочка reshape ---")
+
+    a = np.arange(24)
+    current = a
+
+    for shape in [(4, 6), (2, 3, 4), (2, 2, 6), (24,)]:
+        current = current.reshape(shape)
+
+        print("shape:", current.shape)
+        print("Данные сохранены:", np.array_equal(a, current.ravel()))
+        print("Общая память:", np.shares_memory(a, current))
+
+    print("Вывод: reshape изменяет форму массива без потери элементов.")
+    print("Копирование необходимо, если новую форму нельзя получить изменением strides.")
+    print()
+
+
+def task6():
+    print("--- Задача 6. flatten vs ravel ---")
+
+    M = np.arange(12).reshape(3, 4)
+
+    f = M.flatten()
+    r = M.ravel()
+
+    print("Исходный массив:")
+    print(M)
+
+    print("f.base is None:", f.base is None)
+    print("r.base is not None:", r.base is not None)
+
+    print("flatten использует общую память:", np.shares_memory(M, f))
+    print("ravel использует общую память:", np.shares_memory(M, r))
+
+    f[0] = 999
+
+    print("После изменения flatten:")
+    print(M)
+
+    r[1] = 888
+
+    print("После изменения ravel:")
+    print(M)
+
+    print("Вывод: flatten всегда создаёт независимую копию.")
+    print("ravel возвращает представление массива, если это возможно.")
+    print("Для безопасного изменения данных следует использовать копию.")
+    print()
+
+
+def task7():
+    print("--- Задача 7. newaxis, squeeze, transpose ---")
+
+    v = np.arange(5)
+
+    column = v[:, None]
+    row = v[None, :]
+    squeezed = np.squeeze(column)
+    transposed = np.arange(6).reshape(2, 3).T
+
+    print("Исходный вектор:", v)
+
+    print("v[:, None]:", column.shape)
+    print(column)
+    print("Добавлена ось столбца.")
+
+    print("v[None, :]:", row.shape)
+    print(row)
+    print("Добавлена ось строки.")
+
+    print("squeeze:", squeezed.shape)
+    print(squeezed)
+    print("Удалена ось длины 1.")
+
+    print("Транспонирование:", transposed.shape)
+    print(transposed)
+    print("Строки и столбцы поменялись местами.")
+
+    result = v[:, None] + v[None, :]
+
+    print("Попарные суммы:")
+    print(result)
+    print("shape:", result.shape)
+
+    print("Вывод: broadcasting позволяет складывать столбец и строку без циклов.")
+    print("Получается матрица попарных сумм размером 5 на 5.")
+    print()
+
+
+def task8():
+    print("--- Задача 8. Транспонирование без копии ---")
+
+    A = np.arange(6).reshape(2, 3)
+    B = A.T
+
+    print("A:")
+    print(A)
+
+    print("B:")
+    print(B)
+
+    print("B.base is not None:", B.base is not None)
+    print("Общая память:", np.shares_memory(A, B))
+
+    print("A.strides:", A.strides)
+    print("B.strides:", B.strides)
+
+    B[0, 1] = 999
+
+    print("A после изменения B:")
+    print(A)
+
+    print("B после изменения:")
+    print(B)
+
+    print("Вывод: транспонирование меняет порядок осей и strides.")
+    print("Данные остаются в общей памяти, поэтому изменение B влияет на A.")
+    print()
+
+
+
+
+def task9():
+    print("--- Задача 9. Поэлементное и матричное умножение ---")
+
+    A = np.arange(6).reshape(2, 3)
+    B = np.arange(6).reshape(3, 2)
+
+    operations = [
+        ("A @ B", A @ B),
+        ("A.T @ B.T", A.T @ B.T),
+        ("A * A", A * A)
+    ]
+
+    for name, result in operations:
+        print(name)
+        print(result)
+        print("shape:", result.shape)
+
+    try:
+        print(A * B)
+    except ValueError as error:
+        print("A * B: несовместимые формы массивов")
+        print(error)
+
+    D = np.diag([2, 3, 4])
+
+    print("Диагональная матрица:")
+    print(D)
+
+    print("D * D:")
+    print(D * D)
+
+    print("D @ D:")
+    print(D @ D)
+
+    print("Результаты совпадают:", np.array_equal(D * D, D @ D))
+
+    print("Вывод: оператор * выполняет поэлементное умножение.")
+    print("Оператор @ выполняет матричное умножение.")
+    print("Для диагональных матриц одинаковой формы результаты совпадают.")
+    print()
+
+
+def task10():
+    print("--- Задача 10. axis=0 vs axis=1 ---")
+
+    M = np.arange(12).reshape(3, 4)
+
+    print("Исходная матрица:")
+    print(M)
+
+    print("sum(axis=0):", M.sum(axis=0))
+    print("Суммы элементов каждого столбца.")
+
+    print("sum(axis=1):", M.sum(axis=1))
+    print("Суммы элементов каждой строки.")
+
+    print("mean(axis=0):", M.mean(axis=0))
+    print("Средние значения по столбцам.")
+
+    print("mean(axis=1):", M.mean(axis=1))
+    print("Средние значения по строкам.")
+
+    print("argmax(axis=0):", M.argmax(axis=0))
+    print("Индексы максимальных элементов в каждом столбце.")
+
+    print("argmax(axis=1):", M.argmax(axis=1))
+    print("Индексы максимальных элементов в каждой строке.")
+
+    example = np.array([[1, 2], [3, 4]])
+
+    print("Проверочный пример:")
+    print(example)
+
+    print("axis=0:", example.sum(axis=0))
+    print("axis=1:", example.sum(axis=1))
+
+    assert np.array_equal(example.sum(axis=0), [4, 6])
+    assert np.array_equal(example.sum(axis=1), [3, 7])
+
+    print("Вывод: axis=0 сворачивает ось строк, оставляя столбцы.")
+    print("axis=1 сворачивает ось столбцов, оставляя строки.")
+    print()
+
+
+def task11():
+    print("--- Задача 11. keepdims и broadcasting ---")
+
+    X = np.random.default_rng(42).normal(size=(5, 3))
+
+    print("Исходный массив:")
+    print(X)
+
+    mean1 = X.mean(axis=0)
+    mean2 = X.mean(axis=0, keepdims=True)
+
+    print("Средние без keepdims:", mean1)
+    print("shape:", mean1.shape)
+
+    print("Средние с keepdims:", mean2)
+    print("shape:", mean2.shape)
+
+    centered1 = X - mean1
+    centered2 = X - mean2
+
+    print("X - mean1:", centered1.shape)
+    print("X - mean2:", centered2.shape)
+
+    print("Результаты совпадают:", np.allclose(centered1, centered2))
+
+    std1 = X.std(axis=1)
+    std2 = X.std(axis=1, keepdims=True)
+
+    print("std без keepdims:", std1)
+    print("shape:", std1.shape)
+
+    print("std с keepdims:", std2)
+    print("shape:", std2.shape)
+
+    X_norm = (
+        X - X.mean(axis=1, keepdims=True)
+    ) / X.std(axis=1, keepdims=True)
+
+    print("Нормированные строки:")
+    print(X_norm)
+
+    print("Средние по строкам:", X_norm.mean(axis=1))
+    print("Std по строкам:", X_norm.std(axis=1))
+
+    assert np.allclose(X_norm.mean(axis=1), 0)
+    assert np.allclose(X_norm.std(axis=1), 1)
+
+    print("Проверка нормировки пройдена.")
+
+    print("Вывод: keepdims сохраняет свёрнутую ось размером 1.")
+    print("Это позволяет применять broadcasting без дополнительных преобразований формы.")
+    print()
+
+
+
+
+def task12():
+    print("--- Задача 12. Срез и копия ---")
+
+    a = np.arange(10)
+
+    print("Исходный массив:", a)
+
+    b = a[2:5]
+    b[0] = 999
+
+    print("Срез b:", b)
+    print("Массив a после изменения b:", a)
+    print("Общая память:", np.shares_memory(a, b))
+
+    c = a[2:5].copy()
+    c[0] = 777
+
+    print("Копия c:", c)
+    print("Массив a после изменения c:", a)
+    print("Общая память:", np.shares_memory(a, c))
+
+    assert a[2] == 999
+
+    print("Вывод: view экономит память при чтении больших массивов.")
+    print("При изменении среза можно случайно испортить исходные данные.")
+    print("Для независимого эксперимента следует использовать copy().")
+    print()
+
+
+def task13():
+    print("--- Задача 13. Булева маска и fancy indexing ---")
+
+    a = np.random.default_rng(0).normal(size=20)
+
+    print("Исходный массив:", a)
+
+    positive = a[a > 0]
+    interval = a[(a > -1) & (a < 1)]
+    selected = a[[0, 5, 10, 15]]
+    outliers = a[np.abs(a) > 2]
+
+    print("Положительные:", positive)
+    print("Количество:", positive.size)
+
+    print("В интервале (-1, 1):", interval)
+    print("Количество:", interval.size)
+
+    print("Элементы с индексами 0, 5, 10, 15:", selected)
+
+    print("Выбросы:", outliers)
+    print("Количество выбросов:", outliers.size)
+
+    try:
+        print(a[a > 0] & (a < 1))
+    except (TypeError, ValueError) as error:
+        print("Некорректная операция:", error)
+
+    mask = (a > 0) & (a < 1)
+
+    print("Правильная маска:", mask)
+    print("Элементы между 0 и 1:", a[mask])
+
+    a[a < 0] = 0
+
+    print("После зануления отрицательных:", a)
+
+    print("Вывод: булева маска выбирает элементы по условию.")
+    print("Fancy indexing выбирает элементы по заданным индексам.")
+    print("Оператор & объединяет булевы маски, а не выбранные вещественные числа.")
+    print()
+
+
+def task14():
+    print("--- Задача 14. Broadcasting и расстояния ---")
+
+    X = np.random.default_rng(1).normal(size=(100, 3))
+
+    X_norm = (X - X.mean(axis=0)) / X.std(axis=0)
+
+    print("Исходная форма:", X.shape)
+    print("Форма после нормировки:", X_norm.shape)
+
+    print("Средние:", X_norm.mean(axis=0))
+    print("Std:", X_norm.std(axis=0))
+
+    D = np.linalg.norm(X_norm[:, None, :] - X_norm[None, :, :], axis=2)
+
+    print("Форма матрицы расстояний:", D.shape)
+
+    print("Первые 5 строк и столбцов:")
+    print(D[:5, :5])
+
+    print("Диагональ равна нулю:", np.allclose(np.diag(D), 0))
+    print("Матрица симметрична:", np.allclose(D, D.T))
+
+    assert D.shape == (100, 100)
+    assert np.allclose(np.diag(D), 0)
+    assert np.allclose(D, D.T)
+    assert np.allclose(X_norm.mean(axis=0), 0)
+    assert np.allclose(X_norm.std(axis=0), 1)
+
+    print("Вывод: broadcasting позволяет нормировать признаки без циклов.")
+    print("Попарные расстояния вычисляются одновременно для всех наблюдений.")
+    print("Проверки успешно пройдены.")
+    print()
+
+
+def task15():
+    print("--- Задача 15. Обработка измерений датчиков ---")
+
+    rng = np.random.default_rng(42)
+
+    raw = rng.normal(loc=20, scale=2, size=(30, 4))
+    raw[7, 2] = 100
+
+    print("1. Характеристики исходных данных")
+    print("shape:", raw.shape)
+    print("dtype:", raw.dtype)
+    print("size:", raw.size)
+
+    print("2. Поиск выбросов")
+
+    mask = np.abs(raw - raw.mean(axis=0)) > 3 * raw.std(axis=0)
+
+    print("Количество выбросов:", np.count_nonzero(mask))
+    print("Индексы:", np.argwhere(mask))
+    print("Значения:", raw[mask])
+
+    print("3. Замена выбросов")
+
+    clean = raw.copy()
+    clean[mask] = np.nan
+
+    print("Количество NaN:", np.count_nonzero(np.isnan(clean)))
+
+    means = np.nanmean(clean, axis=0)
+    clean = np.where(np.isnan(clean), means, clean)
+
+    print("Средние без выбросов:", means)
+    print("Исправленные значения:", clean[mask])
+    print("Осталось NaN:", np.count_nonzero(np.isnan(clean)))
+    print("Исходный выброс сохранён:", raw[7, 2])
+
+    print("4. Транспонирование")
+
+    transposed = clean.T
+    restored = transposed.T
+
+    print("Форма после T:", transposed.shape)
+    print("Восстановленная форма:", restored.shape)
+    print("Данные совпадают:", np.array_equal(clean, restored))
+
+    print("5. Ravel и reshape")
+
+    flat = clean.ravel()
+    restored = flat.reshape(30, 4)
+
+    print("Форма после ravel:", flat.shape)
+    print("Форма после reshape:", restored.shape)
+    print("Данные совпадают:", np.array_equal(clean, restored))
+
+    print("6. Статистика датчиков")
+
+    mean = clean.mean(axis=0)
+    std = clean.std(axis=0)
+
+    print("Средние:", mean)
+    print("Стандартные отклонения:", std)
+
+    print("7. Нормировка")
+
+    normalized = (clean - mean) / std
+
+    print("Первые 5 наблюдений:")
+    print(normalized[:5])
+
+    print("Средние после нормировки:", normalized.mean(axis=0))
+    print("Std после нормировки:", normalized.std(axis=0))
+
+    assert not np.isnan(clean).any()
+    assert raw[7, 2] == 100
+    assert np.array_equal(clean, clean.T.T)
+    assert np.array_equal(clean, restored)
+    assert np.allclose(normalized.mean(axis=0), 0)
+    assert np.allclose(normalized.std(axis=0), 1)
+
+    print("Все проверки пройдены.")
+
+    print("Вывод:")
+    print("Для очистки данных использована copy(), чтобы сохранить оригинал.")
+    print("Транспонирование и изменение формы не требуют явного копирования.")
+    print("Broadcasting использован при поиске выбросов, замене NaN и нормировке.")
+    print("Неправильный выбор axis или несовместимые формы могут привести к ошибкам.")
+    print()
+
+
+if __name__ == "__main__":
+    task1()
+    task2()
+    task3()
+    task4()
+    task5()
+    task6()
+    task7()
+    task8()
+    task9()
+    task10()
+    task11()
+    task12()
+    task13()
+    task14()
+    task15()
+    print("SUCCESS: all 15 NumPy tasks completed")

@@ -1,104 +1,89 @@
 import math
+import math
 from decimal import Decimal, getcontext
 import random
 
 # Блок 1. Абсолютная и относительная погрешность
 
+
 print("--- Задание №1 ---")
+
 pairs = [
-    ("1. x=3,14 (π)", 3.14, math.pi),
-    ("2. x=2,718 (e)", 2.718, math.e),
-    ("3. x=9,8 (g)", 9.8, 9.81),
-    ("4. x=0,333 (1/3)", 0.333, 1/3)
+    ("3.14 (pi)", 3.14, math.pi),
+    ("2.718 (e)", 2.718, math.e),
+    ("9.8 (g)", 9.8, 9.81),
+    ("0.333 (1/3)", 0.333, 1/3)
 ]
 
 results = []
+
 for name, approx, exact in pairs:
-    delta = abs(approx - exact)
-    rel = (delta / abs(exact)) * 100
-    results.append((name, delta, rel))
-    print(f"{name:<20} Δx = {delta:.6f},  δx = {rel:.4f}%")
+    ae = abs(approx - exact)
+    re_err = ae / abs(exact)
+    results.append((name, ae, re_err))
+    print(f"{name:15} | {ae:.6f} | {re_err:.4%}")
 
-print("\nСортировка по Δx (абсолютная):")
-for r in sorted(results, key=lambda x: x[1]):
-    print(f"  {r[0]}")
+print("По абсолютной погрешности:")
+print([r[0] for r in sorted(results, key=lambda r: r[1])])
 
-print("\nСортировка по δx (относительная):")
-for r in sorted(results, key=lambda x: x[2]):
-    print(f"  {r[0]}")
+print("По относительной погрешности:")
+print([r[0] for r in sorted(results, key=lambda r: r[2])])
 
-print("\nВывод к задаче 1:")
-print("По абсолютной погрешности лучшая пара — 3,14 (Δ≈0.0016), худшая - 9,8 (Δ=0.01).")
-print("По относительной погрешности лучшая тоже 3,14 (0.05%), а худшая - 2,718 (0.09%).")
-print("Порядок примерно совпадает, так как точные значения сопоставимы по масштабу.\n")
+print("Вывод: лучшее приближение — 2.718, худшее — 9.8.")
+print("Порядок остальных пар различается из-за масштаба точных значений.")
+print()
 
 print("--- Задание №2 ---")
-x_m, x_m_true = 1247, 1250
-d_m = abs(x_m - x_m_true)
-rel_m = (d_m / x_m_true) * 100
 
-x_b, x_b_true = 9.7, 10.0
-d_b = abs(x_b - x_b_true)
-rel_b = (d_b / x_b_true) * 100
+bridge_error = abs(1247 - 1250)
+bolt_error = abs(9.7 - 10)
 
-print(f"Мост:   Δx = {d_m} м,  δx = {rel_m:.2f}%")
-print(f"Болт:   Δx = {d_b} м,  δx = {rel_b:.2f}%")
+print(f"Мост: {bridge_error} м, {bridge_error / 1250:.2%}")
+print(f"Болт: {bolt_error:.2f} мм, {bolt_error / 10:.2%}")
 
-print("\nВывод к задаче 2:")
-if d_m > d_b:
-    print("По абсолютной погрешности сильнее ошибается инженер с мостом (3 м против 0.3 м).")
-else:
-    print("По абсолютной погрешности сильнее ошибается инженер с болтом.")
-print("По относительной погрешности сильнее ошибается инженер с болтом (3% против 0.24%).")
-print("Ответ зависит от того, какую погрешность мы выбрали, потому что абсолютная не учитывает масштаб измерений\n")
+print("Вывод: абсолютная ошибка моста больше: 3 м против 0.0003 м.")
+print("Относительная ошибка болта больше: 3% против 0.24%.")
+print("Относительная погрешность учитывает масштаб измерений.")
+print()
 
 print("--- Задание №3 ---")
+
 def relative_error(approx, exact):
     if exact == 0:
-        return float('inf')  
+        return float("inf")
     return abs(approx - exact) / abs(exact)
 
-print("Проверка на парах из задачи 1:")
 for name, approx, exact in pairs:
-    err = relative_error(approx, exact)
-    print(f"{name:<20} -> {err:.6f}")
+    print(f"{name}: {relative_error(approx, exact):.6e}")
 
-print(f"\nТест с exact=0: {relative_error(5, 0)}")
-
-print("\nВывод к задаче 3:")
-print("Функция корректно обрабатывает деление на ноль, возвращая бесконечность.")
-print("Для ненулевых значений она считает относительную погрешность как долю (не в процентах)\n")
+print("Проверка exact=0:", relative_error(1, 0))
+print("Вывод: функция возвращает относительную погрешность как долю.")
+print("При нулевом эталоне возвращается бесконечность.")
+print()
 
 print("--- Задание №4 ---")
-x_approx = 47.3
-rel_max = 0.001
 
-x_min = x_approx / (1 + rel_max)
-x_max = x_approx / (1 - rel_max)
+x = 47.3
+delta = 0.001
 
-print(f"Приближение x = {x_approx}, относительная погрешность не более 0.1%")
-print(f"Истинное значение лежит в интервале:")
-print(f"[{x_min:.4f}, {x_max:.4f}]")
+lower = x / (1 + delta)
+upper = x / (1 - delta)
 
-print("\nВывод к задаче 4:")
-print("Если x = 47.3 с точностью 0.1%, то истинное значение находится в пределах")
-print(f"примерно от {x_min:.2f} до {x_max:.2f}.")
-print("Для записи с разумным числом значащих цифр можно округлить: [47.25, 47.35].")
+print(f"Точный интервал: [{lower:.8f}, {upper:.8f}]")
+print("Округлённый интервал: [47.25, 47.35]")
+print("Вывод: относительная погрешность считается от точного значения.")
+print("Поэтому границы вычисляются делением на 1 + delta и 1 - delta.")
+print()
 
 print("--- Задание №5 ---")
-print("Условие: 0.005 * |T| < 0.3")
-print("|T| < 0.3 / 0.005")
-print("|T| < 60 °C\n")
 
-print("Вывод:")
-print("Датчик В точнее при температурах ниже 60 °C (по модулю).")
-print("Для высоких температур абсолютная ошибка датчика В (0.5% от числа) становится")
-print("больше, чем фиксированные 0.3 °C у датчика А. Поэтому выбор датчика")
-print("зависит от диапазона измерений: для холода лучше относительная, для жары - абсолютная.\n")
+limit = 0.3 / 0.005
 
-
-# Блок 2. Значащие цифры и округление
-
+print("Условие: 0.005 * |T| <= 0.3")
+print(f"|T| <= {limit:.0f} градусов")
+print("Вывод: при |T| < 60 датчик B имеет меньшую границу ошибки.")
+print("При |T| = 60 границы равны, а при |T| > 60 лучше датчик A.")
+print()
 print("--- Задание №6 ---")
 numbers = [
     ("0.004520", 4, "4.520e-3"),
@@ -119,39 +104,71 @@ print("Запись без экспоненциальной формы неод�
 print("(например, 1200 или 250000). Непонятно, являются ли эти нули значащими.")
 print("Экспоненциальная форма (1.2e3) сразу показывает, что значащих цифр две.\n")
 
+
 print("--- Задание №7 ---")
+
 x = 4.738291
 delta = 0.02
-x_rounded = round(x, 2)
 
-print(f"Исходное значение: {x}")
-print(f"Абсолютная погрешность: Δ = {delta}")
-print(f"Честная запись: x = {x_rounded} ± {delta}\n")
-
-print("Вывод:")
-print("Осталось 3 значащие цифры (4, 7 и 3).")
-print("Запись 4.738291 ± 0.02 была бы неверной: мы не знаем, что происходит")
-print("в разрядах дальше сотых, поэтому указывать их бессмысленно.\n")
+print(f"Результат: {x:.2f} ± {delta:.2f}")
+print("Значащие цифры записи: 4, 7, 4.")
+print("Вывод: оставляем три значащие цифры, округляя до сотых.")
+print("Дополнительные разряды создают ложное впечатление точности.")
+print()
 
 print("--- Задание №8 ---")
-print("Проверка round() в Python:")
-vals = [0.5, 1.5, 2.5, 3.5, -0.5, -1.5, -2.5]
-for v in vals:
-    print(f"round({v}) = {round(v)}")
 
-N = 10**6
-shift_up = N * 0.5
-shift_bankers = 0
+import random
 
-print(f"\nСдвиг при округлении 'всегда вверх': +{shift_up:.0f} единиц")
-print(f"Сдвиг при банковском округлении:       {shift_bankers} единиц")
+for x in [0.5, 1.5, 2.5, 3.5, -0.5, -1.5, -2.5]:
+    print(f"round({x}) = {round(x)}")
 
-print("\nВывод:")
-print("Python использует 'банковское округление' (округление к ближайшему чётному),")
-print("чтобы избежать систематического сдвига при обработке больших массивов чисел.")
-print("При классическом правиле '0.5 всегда вверх' на миллионе чисел накапливается")
-print(f"ошибка в +{shift_up:.0f} единиц. В финансах, где обрабатываются миллионы транзакций,")
-print("это привело бы к потере огромных сумм, поэтому там используют Decimal или банковское округление.\n")
+rng = random.Random(42)
+shift_up = 0.0
+shift_even = 0.0
+
+for _ in range(1_000_000):
+    x = rng.randint(0, 9) + 0.5
+    shift_up += math.floor(x + 0.5) - x
+    shift_even += round(x) - x
+
+print(f"Сдвиг обычного округления: {shift_up:+.0f}")
+print(f"Сдвиг банковского округления: {shift_even:+.0f}")
+print("Вывод: округление вверх создаёт систематическую ошибку.")
+print("Банковское округление уменьшает систематический сдвиг.")
+print("Это важно при большом количестве финансовых операций.")
+print()
+
+print("--- Задание №9 ---")
+
+arr = [1 / k for k in range(1, 101)]
+exact = math.fsum(arr)
+
+a = 0.0
+b = 0.0
+
+for value in arr:
+    a += value
+    b += round(value, 3)
+
+ea = abs(a - exact)
+eb = abs(b - exact)
+
+print(f"Эталон: {exact:.16f}")
+print(f"Без округления: {a:.16f}")
+print(f"С округлением: {b:.16f}")
+
+print(f"Ошибка A: {ea:.6e}, относительная: {ea / exact:.6e}")
+print(f"Ошибка B: {eb:.6e}, относительная: {eb / exact:.6e}")
+
+if ea > 0:
+    print(f"Ошибка увеличилась в {eb / ea:.6e} раз")
+else:
+    print("Ошибка A равна нулю, отношение не определено.")
+
+print("Вывод: промежуточное округление увеличивает погрешность.")
+print("Округлять результат следует после завершения вычислений.")
+print()
 
 print("--- Задание №10 ---")
 res = 0.1 + 0.2
@@ -166,76 +183,222 @@ print("В двоичной системе компьютера число 0.1 �
 print("Компьютер обрезает её, чтобы сохранить в памяти. Складывая две обрезанные дроби,")
 print("мы получаем крошечный 'хвост' в конце, который и дает 0.30000000000000004.\n")
 
+
 print("--- Задание №11 ---")
+
+import mpmath as mp
+mp.mp.dps = 60
+
 a = 1 + 1e-15
 b = 1
+
 result = a - b
+expected = mp.mpf("1e-15")
 
-print(f"a - b = {result}")
-print(f"Ожидалось: 1e-15\n")
+error = abs(mp.mpf(result) - expected) / expected
 
-a_c, b_c, c_c = 1, 10**8, 1
-D = b_c**2 - 4*a_c*c_c
-x_bad = (-b_c + math.sqrt(D)) / (2*a_c)
-x_good = (2*c_c) / (-b_c - math.sqrt(D))
-x_exact = (-b_c + math.sqrt(b_c**2 - 4*a_c*c_c)) / (2*a_c)
+print(f"Разность: {result:.16e}")
+print(f"Ожидаемое значение: {float(expected):.16e}")
+print(f"Относительная ошибка: {float(error):.6%}")
 
-print(f"Меньший корень (плохо): {x_bad:.20e}")
-print(f"Меньший корень (хорошо): {x_good:.20e}\n")
+b = 1e8
+d = math.sqrt(b*b - 4)
 
-print("Вывод:")
-print("При вычитании двух почти одинаковых чисел (a и b) старшие разряды уничтожаются.")
-print("Оставшаяся разность состоит из мусора — ошибок округления.")
-print("Чтобы найти меньший корень квадратного уравнения, нужно использовать формулу")
-print("через сопряженное выражение, чтобы избежать вычитания близких чисел.\n")
+bad = (-b + d) / 2
+good = -2 / (b + d)
+
+mb = mp.mpf("1e8")
+exact = -2 / (mb + mp.sqrt(mb**2 - 4))
+
+eb = abs(mp.mpf(bad) - exact) / abs(exact)
+eg = abs(mp.mpf(good) - exact) / abs(exact)
+
+print(f"Неустойчивый корень: {bad:.16e}")
+print(f"Устойчивый корень: {good:.16e}")
+print(f"Эталон: {mp.nstr(exact, 30)}")
+print(f"Ошибка плохого способа: {float(eb):.6e}")
+print(f"Ошибка хорошего способа: {float(eg):.6e}")
+
+print("Вывод: вычитание близких чисел усиливает ошибки округления.")
+print("Преобразование формулы корня позволяет избежать потери точности.")
+print()
+
 
 print("--- Задание №12 ---")
-n = 10**6
-arr = [1.0] * n
-exact = float(n)
-total = 0
+
+arr = [0.1] * 1_000_000
+exact = 100_000.0
+
+total = 0.0
+
 for x in arr:
     total += x
-s_loop = total
-s_builtin = sum(arr)
-s_fsum = math.fsum(arr)
 
-def error(val):
-    d = abs(val - exact)
-    r = (d / exact) * 100
-    return d, r
+results = [
+    ("Цикл", total),
+    ("sum", sum(arr)),
+    ("math.fsum", math.fsum(arr))
+]
 
-d1, r1 = error(s_loop)
-d2, r2 = error(s_builtin)
-d3, r3 = error(s_fsum)
+print(f"{'Способ':15} | {'Результат':20} | {'Абс. ошибка':15} | {'Отн. ошибка':15}")
 
-print(f"{'Способ':<15} | {'Результат':<15} | {'Δ':<10} | {'δ (%)':<10}")
-print("-" * 60)
-print(f"{'Цикл':<15} | {s_loop:<15.1f} | {d1:<10.1e} | {r1:<10.1e}")
-print(f"{'sum()':<15} | {s_builtin:<15.1f} | {d2:<10.1e} | {r2:<10.1e}")
-print(f"{'math.fsum()':<15} | {s_fsum:<15.1f} | {d3:<10.1e} | {r3:<10.1e}")
+for name, value in results:
+    ae = abs(value - exact)
+    print(f"{name:15} | {value:20.10f} | {ae:15.6e} | {ae / exact:15.6e}")
 
-print("\nВывод:")
-print("Для целых чисел (1.0) даже наивный цикл точен. Ошибки накапливаются")
-print("сильнее на дробных числах. math.fsum самый точный.\n")
+loop_error = abs(total - exact)
+
+for name, value in results[1:]:
+    error = abs(value - exact)
+
+    if error > 0:
+        print(f"{name}: уменьшение ошибки в {loop_error / error:.6e} раз")
+    else:
+        print(f"{name}: ошибка относительно эталона равна нулю")
+
+print("Вывод: наивный цикл накапливает ошибки округления.")
+print("sum и math.fsum могут давать более точный результат.")
+print()
+
 
 print("--- Задание №13 ---")
-random.seed(42)
-small = [1e-10] * (10**6 // 2)
-large = [1e6] * (10**6 // 2)
-arr_a = small + large
-s_a = sum(arr_a)
 
-arr_b = large + small
-s_b = sum(arr_b)
+small = [1e-10] * 500_000
+large = [1e6] * 500_000
 
+def naive_sum(values):
+    total = 0.0
+    for value in values:
+        total += value
+    return total
+
+a = naive_sum(small + large)
+b = naive_sum(large + small)
 exact = math.fsum(small + large)
-print(f"Сумма (a) [маленькие -> большие]: {s_a:.4e}")
-print(f"Сумма (b) [большие -> маленькие]: {s_b:.4e}")
-print(f"Эталон:                           {exact:.4e}\n")
+
+print(f"Маленькие -> большие: {a:.10f}")
+print(f"Большие -> маленькие: {b:.10f}")
+print(f"Эталон:              {exact:.10f}")
+
+ea = abs(a - exact)
+eb = abs(b - exact)
+
+print(f"Абсолютная ошибка A: {ea:.10e}")
+print(f"Абсолютная ошибка B: {eb:.10e}")
+print(f"Относительная ошибка A: {ea / exact:.10e}")
+print(f"Относительная ошибка B: {eb / exact:.10e}")
+
+if ea < eb:
+    print("Стратегия A точнее.")
+elif eb < ea:
+    print("Стратегия B точнее.")
+else:
+    print("В данном эксперименте ошибки одинаковы.")
+
+print("Вывод: малые числа могут поглощаться при сложении с большими.")
+print("Порядок суммирования влияет на накопление погрешности.")
+print()
+
+
+
+# Задача 14
+import matplotlib.pyplot as plt
+from pathlib import Path
+
+print("--- Задание №14 ---")
+
+x = 1.0
+factor = 1.0001
+steps = []
+errors = []
+
+thresholds = {
+    1e-9: None,
+    1e-6: None,
+    1e-3: None
+}
+
+for n in range(1, 10_001):
+    x *= factor
+    exact = math.exp(n * math.log(factor))
+    error = abs(x - exact) / abs(exact)
+
+    steps.append(n)
+    errors.append(error)
+
+    for threshold in thresholds:
+        if thresholds[threshold] is None and error > threshold:
+            thresholds[threshold] = n
+
+print(f"Результат: {x:.16f}")
+print(f"Эталон: {exact:.16f}")
+print(f"Итоговая ошибка: {errors[-1]:.6e}")
+print(f"Максимальная ошибка: {max(errors):.6e}")
+
+for threshold, step in thresholds.items():
+    if step is None:
+        print(f"Порог {threshold:.0e} не превышен")
+    else:
+        print(f"Порог {threshold:.0e} превышен на шаге {step}")
+
+folder = Path(__file__).parent / "screens"
+folder.mkdir(exist_ok=True)
+
+plt.figure(figsize=(10, 6))
+plt.plot(steps, errors)
+plt.xlabel("Номер итерации")
+plt.ylabel("Относительная погрешность")
+plt.title("Накопление погрешности при умножении")
+plt.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.savefig(folder / "task14.png", dpi=150)
+plt.close()
 
 print("Вывод:")
-print("Когда мы сначала складываем большие числа, итоговая сумма становится огромной.")
-print("Маленькие числа теряются при сложении с огромной суммой (эффект 'поглощения').")
-print("Если сначала сложить маленькие числа, они дадут заметную величину, и результат")
-print("будет точнее. Стратегия a лучше.")
+print("При последовательных умножениях накапливаются ошибки округления.")
+print("Скорость накопления оценивается по графику и достигнутым порогам.")
+print("График сохранён: screens/task14.png")
+print()
+
+
+# Задача 15
+from decimal import Decimal, localcontext
+
+print("--- Задание №15 ---")
+
+n = 1_000_000
+balance_float = 0.0
+balance_cents = 0
+
+with localcontext() as ctx:
+    ctx.prec = 28
+    balance_decimal = Decimal("0")
+    payment = Decimal("0.01")
+
+    for _ in range(n):
+        balance_float += 0.01
+        balance_decimal += payment
+        balance_cents += 1
+
+    exact = Decimal("10000")
+    balance_int = Decimal(balance_cents) / 100
+
+    error_float = abs(Decimal.from_float(balance_float) - exact)
+    error_decimal = abs(balance_decimal - exact)
+    error_int = abs(balance_int - exact)
+
+    print(f"float:   {balance_float:.12f} руб.")
+    print(f"Decimal: {balance_decimal:.12f} руб.")
+    print(f"int:     {balance_int:.12f} руб.")
+
+    print(f"Ошибка float: {error_float:.6e} руб.")
+    print(f"Ошибка Decimal: {error_decimal:.6e} руб.")
+    print(f"Ошибка int: {error_int:.6e} руб.")
+
+    print(f"Относительная ошибка float: {error_float / exact * 100:.6e}%")
+
+print("Вывод:")
+print("Тип float накапливает ошибки двоичного представления дробей.")
+print("Decimal и целые копейки дают точный денежный результат.")
+print("Для бухгалтерских расчётов предпочтительны Decimal или целые единицы.")
+
