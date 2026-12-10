@@ -16,7 +16,7 @@ dy = 0.003
 
 sum_val = x + y
 sum_err = dx + dy
-print(f"Сумма: {sum_val} ± {sum_err}")
+print(f"Сумма: {sum_val:.2f} ± {sum_err:.3f}")
 
 diff_val = x - y
 diff_err = dx + dy
